@@ -1,0 +1,24 @@
+{
+  "name": "ChurchApp",
+  "version": "1.0",
+  "debug": false,
+  "server": {
+    "host": "localhost",
+    "port": 8080,
+    "timeout": 30.5
+  },
+  "database": {
+    "primary": {
+      "host": "db1",
+      "port": 5432
+    },
+    "replica": {
+      "host": "db2",
+      "port": 5432
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "/var/log/churchapp.log"
+  }
+}

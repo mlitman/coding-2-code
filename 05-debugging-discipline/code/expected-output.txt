@@ -1,0 +1,18 @@
+Expected output of `java Sabotaged` on the UN-sabotaged reference roster
+=======================================================================
+
+The provided Sabotaged.java does NOT produce this. The differences are your
+first clue to the three planted bugs. Compare line by line.
+
+The demo main() does:
+    add("Ada"); add("Grace"); add("Linus"); add("Ada");   // last is a duplicate
+
+Correct (un-sabotaged) output:
+
+    size() = 3
+    contains(Grace) = true
+    members = [Ada, Grace, Linus]
+
+What you will actually see on the sabotaged code differs in size() and in the
+members list (and the duplicate may slip in). Treat each disagreement between
+this file and the real run as one symptom to hypothesize about.

@@ -1,0 +1,32 @@
+REFLECTION — Daily Verse Rotator (sample-final reference)
+========================================================
+
+What the AI got right on the first try.
+The AI nailed two routine, well-specified jobs: Verse.equals/hashCode keyed on the
+reference string, and most of the CSV loader. These are exactly the kind of conventional,
+boilerplate methods Chapter 9 says AI is good at — there was no architectural judgment in
+them, only mechanical translation of a precise spec into code. Because I had already
+decided the class shape and written the spec, the prompts could be one sentence each and
+the output dropped in clean.
+
+What I had to redirect.
+Two redirects, both textbook. First, the loader called Files.readLines — a hallucinated
+API (Chapter 11's canonical failure mode); the real method is Files.readAllLines. One
+scoped correction fixed it. Second, the pick loop inside next() ignored the cycle-reset
+edge case: when every verse had been shown, the loop would find nothing. The spec named
+that case ("resets the cycle when all are shown") but the prompt I gave didn't, so the AI
+honestly couldn't know — the edge case the spec didn't put in front of it.
+
+What I wrote by hand because asking would have taken longer.
+The reset guard in next() (one line: clear `shown` when it's full). Explaining the edge
+case precisely enough for the AI to get it right would have cost more keystrokes than the
+fix. Chapter 13 §13.7: take the keyboard when the AI is wasting time. I also hand-wrote the
+constructor, getters, versesRemaining, resetCycle, loadState, and main — all trivial.
+
+One thing I would change next time.
+I would put every spec invariant into the prompt for the method that implements it. The
+second redirect existed only because my next() prompt said "assume at least one exists"
+instead of stating the reset rule. Embedding the relevant invariant in the prompt would
+likely have removed the redirect entirely.
+
+(Word count: ~250.)

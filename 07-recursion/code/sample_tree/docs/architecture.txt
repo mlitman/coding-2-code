@@ -1,0 +1,24 @@
+architecture.txt — a second non-.java file in docs/.
+
+Sample-tree layout (depths shown for reference):
+
+  sample_tree/
+    App.java                         <- a .java file at the top level
+    README.txt                       <- skip
+    app/
+      config.properties              <- skip
+      model/
+        Member.java                  <- .java
+        Ministry.java                <- .java
+      service/
+        AttendanceService.java       <- .java
+      util/
+        Dates.java                   <- .java
+        StringHelpers.java           <- .java
+    test/
+      AppTest.java                   <- .java
+    docs/
+      notes.txt                      <- skip
+      architecture.txt               <- skip
+
+Seven .java files total. Everything else is a decoy.

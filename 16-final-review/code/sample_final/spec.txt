@@ -1,0 +1,68 @@
+SPEC — Daily Verse Rotator (sample-final reference)
+===================================================
+
+One-sentence description
+------------------------
+A command-line program that reads a CSV of Bible verses and, on each run, displays
+one verse, never repeating a verse within a cycle, resetting the cycle once every
+verse has been shown.
+
+Inputs
+------
+- verses.csv : a CSV file of `reference,text` rows. Rows are split on the FIRST comma,
+  so verse text may itself contain commas. Blank lines and lines beginning with '#'
+  are ignored. (ESV quotations in the sample file.)
+- verse_state.txt : the persistence file holding the references already shown this
+  cycle, one per line. Absent on the first run.
+
+Outputs
+-------
+- To stdout: today's verse ("reference — text") and how many verses remain before
+  the cycle resets.
+- To verse_state.txt: the updated set of shown references (rewritten after each pick).
+
+Invariants
+----------
+1. A verse's `reference` is unique within a cycle: no reference appears in the "shown"
+   set more than once.
+2. `versesRemaining() == pool.size() - shown.size()`, and is always in [0, pool.size()].
+3. On a non-empty pool, `next()` always returns a verse (it resets the cycle first if
+   every verse has already been shown) and never throws for "nothing left".
+4. After `resetCycle()`, every verse in the pool is eligible again
+   (`versesRemaining() == pool.size()`).
+
+Public API
+----------
+class Verse
+    Verse(String reference, String text)
+    String getReference()
+    String getText()
+
+class VerseLoader            // static utility
+    static List<Verse> load(Path csv) throws IOException
+    static List<Verse> loadUnchecked(Path csv)
+
+class DailyVerseRotator
+    DailyVerseRotator(List<Verse> all, Path stateFile) throws IOException
+    Verse next()
+    int versesRemaining()
+    void resetCycle()
+
+Persistence file format
+-----------------------
+verse_state.txt is plain text: one verse reference per line, in the order shown.
+A blank or missing file means "nothing shown yet" (fresh cycle). The file is rewritten
+in full after each pick and after a reset; no partial-line / append format is used, so
+a crash mid-write cannot leave a half-record.
+
+Error handling (I/O boundary)
+-----------------------------
+- VerseLoader.load throws IOException on an unreadable file, a malformed (comma-less)
+  row, or an empty verse list; the caller decides what to do.
+- DailyVerseRotator persistence failures are logged to stderr and do NOT crash the
+  display — a verse still shows even if the state file cannot be written.
+
+Pattern (Chapter 16 §16.2)
+--------------------------
+Pattern 4 — Generator with state. The public API is next(); the "shown" set is the
+state, and the persistence boundary is where that state meets the filesystem.

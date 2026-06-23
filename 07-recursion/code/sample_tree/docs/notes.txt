@@ -1,0 +1,6 @@
+notes.txt — a non-.java file two levels down (docs/).
+
+This file exists so the walker has to descend into a directory that contains
+NO .java files at all and come back with nothing from it. A directory full of
+non-Java files is a real case; make sure your walker handles it without adding
+anything to the result and without crashing.

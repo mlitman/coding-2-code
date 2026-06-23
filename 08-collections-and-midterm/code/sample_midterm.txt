@@ -1,0 +1,172 @@
+================================================================================
+  SAMPLE MIDTERM — TIMED PRACTICE PROMPT
+  Coding 2: The Architect's Game — Chapter 8 (Collections & Midterm Review)
+================================================================================
+
+HOW TO USE THIS FILE
+--------------------
+This is a *practice* midterm, the same shape as Project 8 (the real midterm).
+Use it for one full timed dry run before exam day.
+
+  1. Read the PROMPT section below ONCE, slowly. Read it out loud if it helps.
+  2. CLOSE this file. Do not peek again until the timer ends.
+  3. Open a fresh project (OnlineGDB, or a local folder).
+  4. Set a 60-MINUTE timer.
+  5. Solve from scratch. AI OFF. Internet OFF. Textbook OPEN.
+  6. When the timer ends, STOP TYPING — even mid-line. That honesty is the rep.
+  7. Then open the sample solution (the Hymnal.java / Hymn.java /
+     SimpleCsv.java / HymnalSelfCheck.java files in this same code/ folder) and
+     compare honestly. Notice where your code differs. Do NOT grade yourself
+     generously — the gaps you find here are free gaps to fix before exam day.
+
+This practice prompt is a DIFFERENT domain (hymns) than the real midterm
+(apologetics) on purpose, so that you practice the *shape* and not a memorized
+answer. The skills are identical.
+
+================================================================================
+  PROMPT — "Hymnal Catalog"  (60 minutes)
+================================================================================
+
+A small parish music director keeps a CSV of every hymn the choir knows:
+title, author, year, and meter-class (one of: "Common", "Long", "Short",
+"Irregular", "Chant"). She wants a tiny Java program that loads the CSV, lets
+her look hymns up by author or by meter-class, list all unique authors
+alphabetically, add a hymn, and save changes back to the file — without ever
+corrupting the file or crashing on a bad line.
+
+Build it tonight. She uses it tomorrow.
+
+--------------------------------------------------------------------------------
+NORMAL TIER  (this is "passing" — do this first, all the way, before any extra)
+--------------------------------------------------------------------------------
+
+1. Define a `Hymn` record with fields:
+     String title, String author, int year, String meter
+   It must VALIDATE AT CONSTRUCTION (compact constructor):
+     - title non-blank
+     - author non-blank
+     - year >= 0
+     - meter is one of: "Common", "Long", "Short", "Irregular", "Chant"
+   Throw IllegalArgumentException with a descriptive message on any violation.
+
+2. Define a `Hymnal` class that:
+     - Loads from a CSV file at construction: new Hymnal(Path csv).
+     - Stores hymns in appropriate java.util collections — at minimum a
+       List<Hymn> master list, a Map<String, List<Hymn>> keyed by author, and
+       a Map<String, List<Hymn>> keyed by meter.
+     - SKIPS and REPORTS any malformed line (print line number + reason to
+       System.err; do NOT crash; continue with the rest of the file).
+     - Exposes:
+         List<Hymn> findByAuthor(String author)   // empty list if none
+         List<Hymn> findByMeter(String meter)      // empty list if none
+         Set<String> uniqueAuthors()               // sorted (use TreeSet)
+         int size()
+         void add(Hymn h)                          // updates ALL indices
+         void saveCsv(Path csv)                    // ATOMIC write (temp+rename)
+
+3. A `main` method that:
+     - Loads a hardcoded CSV path: data/hymns.csv
+     - Prints the count loaded.
+     - Demos at least one query (e.g. print all "Common" meter hymns, then
+       print uniqueAuthors()).
+     - Adds one new Hymn programmatically.
+     - Calls saveCsv to persist.
+
+4. Compiles cleanly, no warnings.
+
+5. Robust to malformed input — each of these is SKIPPED with a useful
+   stderr message naming the line number, and the program keeps going:
+     - empty field
+     - non-numeric year
+     - unknown meter
+     - wrong field count (not exactly 4 fields)
+
+CSV FORMAT (first row is a header — skip it; quoted fields may contain commas):
+
+  title,author,year,meter
+  "Amazing Grace","John Newton",1779,Common
+  "Be Thou My Vision","Dallan Forgaill",1905,Irregular
+  "A Mighty Fortress Is Our God","Martin Luther",1529,Irregular
+  "Of the Father's Love Begotten","Prudentius",405,Chant
+
+--------------------------------------------------------------------------------
+MEDIUM TIER  (+extra credit — only after Normal is complete and compiling)
+--------------------------------------------------------------------------------
+
+M1. Write at least 6 JUnit tests covering: load count/contents, findByAuthor,
+    findByMeter, uniqueAuthors sorted, add updates all indices, and a
+    round-trip (load -> add -> save -> load again).
+
+M2. Add boolean remove(Hymn h) that returns true if removed (and updates all
+    indices), false if absent. Test both branches.
+
+--------------------------------------------------------------------------------
+HARD TIER  (+further extra credit — only after Medium)
+--------------------------------------------------------------------------------
+
+H1. A small CLI:
+      java Hymnal list
+      java Hymnal list --meter Common
+      java Hymnal authors
+      java Hymnal add "It Is Well" "Horatio Spafford" 1873 Common
+      java Hymnal remove "Amazing Grace"
+      java Hymnal save
+
+H2. java Hymnal export --format json --out hymns.json  (well-formed JSON array)
+    plus an import that reads it back. Test that
+    csv -> hymnal -> json -> hymnal -> csv round-trips (modulo documented
+    normalizations).
+
+--------------------------------------------------------------------------------
+REFLECTION COMMENT BLOCK (put at the top of your main class)
+--------------------------------------------------------------------------------
+
+  /*
+   * Tier targeted:   Normal / Medium / Hard
+   * Features done:   (list each)
+   * Time spent:      (approx minutes)
+   * What I learned:  (one short paragraph)
+   * What I'd change: (one sentence)
+   * AI usage:        NONE — this is a practice midterm.  Signed: <your name>
+   */
+
+================================================================================
+  STRATEGY REMINDERS  (read these BEFORE the timer, not during)
+================================================================================
+
+  - Start with the record. Compile it. Construct one valid + one invalid Hymn.
+  - Then the load: parse and COUNT only. Print the count. Compile, run.
+  - Then the indices (the two maps). Then findByAuthor / findByMeter.
+  - Then uniqueAuthors (four lines, TreeSet). Then save (atomic-rename last).
+  - Then bad-input handling: wrap the parse-loop body in try/catch, print the
+    line number + reason to System.err, continue.
+  - Compile early. Compile often. Each compiled output is a victory.
+  - Running out of time? A clean Normal beats a half-finished Hard. Submit
+    what you have.
+
+  Suggested 60-minute budget:
+     0-10  Hymn record + validation, compiled and demoed.
+    10-25  Hymnal load + count + the two indices.
+    25-40  Queries + uniqueAuthors + the main demo.
+    40-55  saveCsv (atomic) + malformed-line handling.
+    55-60  Re-read prompt, fix the obvious, write the reflection block.
+
+================================================================================
+  COMPARE-AGAINST CHECKLIST  (use AFTER the timer)
+================================================================================
+
+  [ ] Hymn validates all four fields with descriptive messages.
+  [ ] CSV parsing handles quoted fields containing commas.
+  [ ] Indices use Map<String, List<Hymn>>; authors via TreeSet.
+  [ ] findByAuthor / findByMeter return an EMPTY list (not null) when absent.
+  [ ] add() updates the master list AND both maps.
+  [ ] saveCsv writes to a temp file then renames (atomic).
+  [ ] saveCsv re-quotes any field containing a comma.
+  [ ] Malformed lines are skipped WITH a line-number message — no crash.
+  [ ] main demos at least one query and one add+save.
+
+Then open the sample solution files in this folder and read them side by side
+with your own. The point is not "did I match it exactly" — there are many
+correct solutions — but "did I cover every checklist line, cleanly, in time?"
+
+Trust the reps. See you in the exam room.

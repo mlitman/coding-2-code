@@ -1,0 +1,44 @@
+PROMPTS LOG — Daily Verse Rotator (sample-final reference)
+=========================================================
+Format per entry: [timestamp] HYPOTHESIS — PROMPT — OUTCOME
+Two of the five methods (Verse.equals/hashCode and VerseLoader.load) were AI-built.
+Eight prompts total, all scoped to one method. Two redirects.
+
+[00:14] HYPOTHESIS: Verse needs value equality on the reference so the "shown" Set works.
+PROMPT: "Java 17. I have an immutable class Verse with private final String reference and
+String text and getters. Write only equals(Object) and hashCode() so that two Verses are
+equal iff their reference strings are equal. Output only the two methods."
+OUTCOME: Correct on first try. Pasted in as-is.
+
+[00:19] HYPOTHESIS: The CSV loader is routine I/O the AI can write from the spec.
+PROMPT: "Java 17, standard library only. Write a static method
+List<Verse> load(Path csv) throws IOException that reads all lines, skips blank lines and
+lines starting with '#', splits each remaining line on the FIRST comma into reference,text,
+constructs new Verse(reference, text), and throws IOException on a line with no comma or on
+an empty result. Output only the method."
+OUTCOME: First attempt used Files.readLines(csv) — that method does not exist on Files.
+REDIRECT #1.
+
+[00:21] HYPOTHESIS: Hallucinated API; the real call is Files.readAllLines.
+PROMPT: "Files.readLines does not exist. Use java.nio.file.Files.readAllLines(Path), which
+returns List<String>. Regenerate only the load method body."
+OUTCOME: Correct. Pasted in.
+
+[00:31] HYPOTHESIS: next() is the core; I'll write the skeleton and ask AI for the pick loop.
+PROMPT: "Inside next(), I have List<Verse> all and Set<String> shown. Write a loop that
+returns the first Verse in all whose getReference() is not in shown. Assume at least one
+exists. Output only the loop."
+OUTCOME: Correct loop, but it did not handle the cycle-reset case (when shown contains
+every reference). REDIRECT #2 — but I handled this one by hand: I added the
+`if (shown.size() >= all.size()) shown.clear();` guard at the top of next() myself, because
+explaining the edge case would have taken longer than typing the one line. (Reflected on
+in reflection.txt.)
+
+[00:38] HYPOTHESIS: The failing persistence test needs the write to rewrite the whole file.
+PROMPT (test embedded): "This JUnit test fails: [pasted statePersistsAcrossInstances].
+My persist() appends. Change ONLY persist() to rewrite the entire shown set each call using
+Files.write(stateFile, list). Output only persist()."
+OUTCOME: Correct; the persistence test went green.
+
+(Methods written entirely by hand, no prompt: Verse constructor/getters, versesRemaining,
+resetCycle, loadState, the next() reset guard, and main.)

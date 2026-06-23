@@ -1,0 +1,44 @@
+ARCHITECTURE — Daily Verse Rotator (sample-final reference)
+==========================================================
+
+Pattern: #4 from Chapter 16 §16.2 — "Generator with state."
+Each run returns the next item from a sequence; a persisted set tracks what has
+already been returned. That pattern is the architecture; the classes below fill it in.
+
+Three classes. (Two would be under-engineered; five would be over-engineered. Three
+is the right answer here.)
+
+  Verse                  — DATA. An immutable (reference, text) pair. Equality and hash
+                           use the reference alone, because a verse's reference is its
+                           identity within a cycle. Owns no I/O and no state.
+
+  VerseLoader            — I/O (read side). A static utility that parses verses.csv into
+                           a List<Verse>. Splits each row on the first comma so verse
+                           text may contain commas; skips blank/# lines; throws
+                           IOException on a malformed or empty file. Owns CSV parsing only.
+
+  DailyVerseRotator      — STATE MACHINE + I/O (write side). Owns the "shown" set and the
+                           rotation rules: next() picks the first not-yet-shown verse,
+                           resets the cycle when all are shown, decrements
+                           versesRemaining(), and resetCycle() clears the cycle. Persists
+                           the shown set to verse_state.txt after every change. main() is
+                           the end-to-end entry point.
+
+Data flow
+---------
+  verses.csv ──VerseLoader.load──▶ List<Verse> ──┐
+                                                  ▼
+  verse_state.txt ──load on construct──▶ DailyVerseRotator (shown set)
+                                                  │
+                                  next() picks ───┤──▶ stdout: today's verse
+                                                  │
+                                  persist() ──────┴──▶ verse_state.txt (updated)
+
+Why this shape
+--------------
+- Verse is pure data, so it is trivially testable and reusable.
+- Reading (VerseLoader) is separated from the state machine, so the rotation logic can
+  be unit-tested with an in-memory pool and no files (see DailyVerseRotatorTest).
+- All persistence lives behind DailyVerseRotator's private load/persist methods, the one
+  place that touches the state file — the swappable-persistence seam from Chapter 12 if
+  you went on to the Medium tier (define a StateStore interface and slot it in here).
